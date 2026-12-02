@@ -14,7 +14,7 @@ The SAES (Stochastic Algorithm Evaluation Suite) workspace consists of four coor
 | Repository | Port | Role | Tech Stack |
 |------------|------|------|------------|
 | **`saes/`** | `:8060` | Core statistical Python library (`saes.*`) & FastAPI REST server (`saes.server`) | Python >= 3.11, `uv`, Pydantic V2, NumPy, SciPy, Pandas, Statsmodels, Matplotlib, Seaborn, Plotly, FastAPI |
-| **`saes-ai/`** | `:8070` | Conversational statistical assistant, multi-provider LLM integrations, and MCP server (`saes_ai.*`) | Python >= 3.11, `uv`, FastAPI, MCP (`stdio` & `SSE`), Ollama, Anthropic, OpenAI, Gemini |
+| **`saes-ai/`** | `:8070` | Conversational statistical assistant & multi-provider LLM backend powering `saes-ui` (`saes_ai.*`) | Python >= 3.11, `uv`, FastAPI, Ollama, Anthropic, OpenAI, Gemini |
 | **`saes-ui/`** | `:1420` | Web Single Page Application (SPA) (wrapped by umbrella `src-tauri/` for Tauri v2 Desktop) | React 18, TypeScript 5.7 (strict), Vite 6, `pnpm`, Tailwind CSS, Radix UI, Plotly.js |
 | **`saes-plugins/`** | `—` | Claude Code plugin marketplace & agentic development skills for `saes` | Markdown (`SKILL.md`), JSON manifests, Python/Node CI & release scripts |
 
@@ -38,7 +38,7 @@ The SAES (Stochastic Algorithm Evaluation Suite) workspace consists of four coor
 Whenever developing a new feature across the stack, follow this strict sequence:
 1. **Core Python Implementation (`saes` / `saes-ai`)**: Implement domain models (Pydantic V2), core algorithms/functions, and public Python API exports (`saes/src/saes/api.py` or `saes-ai/src/saes_ai/`).
 2. **Backend Tests**: Add unit and statistical/integration tests in `saes/tests/` or `saes-ai/tests/`.
-3. **REST API Endpoint & MCP Tool**: Expose the Python function through FastAPI routes (`saes.server` / `saes_ai.server`) and, when applicable, as an MCP tool in `saes-ai`.
+3. **REST API Endpoint & Assistant Tool**: Expose the Python function through FastAPI routes (`saes.server` / `saes_ai.server`) and, when applicable, as a conversational agent tool in `saes-ai` (`saes_ai.chat.tools`).
 4. **UI Integration (`saes-ui`)**: Add typed API client bindings in `saes-ui/src/api/` and connect React components/hooks to render the backend response without duplicating computation logic.
 
 ### Rule 5: Claude Plugin Synchronization (`saes-plugins`)

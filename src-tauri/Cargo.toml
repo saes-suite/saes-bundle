@@ -3,7 +3,7 @@ name = "saes-desktop"
 version = "1.1.1"
 description = "SAES Algorithm Evaluation Suite Desktop Application"
 authors = ["SAES Development Team"]
-license = "MIT"
+license = "GPL-3.0-or-later"
 edition = "2021"
 
 [build-dependencies]

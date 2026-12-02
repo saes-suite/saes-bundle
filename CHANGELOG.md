@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added umbrella `CITATION.cff` (CFF 1.2.0) covering the full SAES ecosystem and wired `scripts/release_stamp.js` to keep `CITATION.cff` `version` and `date-released` automatically synchronized on every release.
+- Added headless reproducibility entrypoint `examples/smoke_test.sh` delegating to the deterministic SAES case-study verification suite.
+- Wired `saes-ui` unit tests into the umbrella `make test` target.
+
+### Changed
+
+- Unified `src-tauri/Cargo.toml` license metadata to `GPL-3.0-or-later` matching the workspace `LICENSE`.
+- Updated `README.md` and workspace architecture rules to accurately position `saes-ai` as the conversational assistant backend for `saes-ui` (without an MCP server) and `saes-plugins` as the dedicated agentic coding skills repository.
+
 ## [Released]
 
 ## [1.1.1] — 2026-11-27 (@rorro6787)
