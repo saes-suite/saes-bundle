@@ -30,7 +30,7 @@
 | Repository | Port | Role |
 |---|---|---|
 | [`saes/`](saes/README.md) | `:8060` | Core statistical Python library (`saes`), FastAPI REST server, and [GitHub Pages docs](https://saes-suite.github.io/saes/) |
-| [`saes-ai/`](saes-ai/README.md) | `:8070` | Conversational AI assistant, multi-provider LLM connectors, and MCP server |
+| [`saes-ai/`](saes-ai/README.md) | `:8070` | Conversational statistical AI assistant & multi-provider LLM backend powering `saes-ui` |
 | [`saes-ui/`](saes-ui/README.md) | `:1420` | Thin-client React + TypeScript + Vite web frontend |
 | [`saes-plugins/`](saes-plugins/README.md) | — | Claude Code plugin marketplace & cross-agent development skills for `saes` |
 | `src-tauri/` + `packaging/` | — | Umbrella Tauri v2 desktop wrapper bundling `saes-ui` and the unified `saes-backend` PyInstaller sidecar |

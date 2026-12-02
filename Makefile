@@ -118,9 +118,10 @@ format: ## Format code across all 3 services
 	$(MAKE) -C saes-ai format
 	$(MAKE) -C saes-ui format
 
-test: ## Run tests in saes, saes-ai, and saes-plugins
+test: ## Run tests in saes, saes-ai, saes-ui, and saes-plugins
 	$(MAKE) -C saes test
 	$(MAKE) -C saes-ai test
+	$(MAKE) -C saes-ui test
 	$(MAKE) -C saes-plugins test
 
 ci: ## Run full CI checks across all 4 repositories and the Tauri wrapper
