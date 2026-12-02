@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use the SAES ecosystem (core library, Studio Web/Desktop workbench, AI assistant, or agentic skills) in scientific publications, please cite it as below."
 type: software
 title: "SAES Suite: Stochastic Algorithm Evaluation Suite Ecosystem"
-version: "1.1.1"
-date-released: "2026-11-27"
+version: "1.2.0"
+date-released: "2026-12-02"
 abstract: >-
   Unified API-first ecosystem for reproducible statistical evaluation of stochastic
   algorithms, combining the core Python statistical library and Pareto/EAF plugin

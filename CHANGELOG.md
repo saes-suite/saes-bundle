@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [Released]
+
+## [1.2.0] — 2026-12-02 (@rorro6787)
+
 ### Added
 
 - Added umbrella `CITATION.cff` (CFF 1.2.0) covering the full SAES ecosystem and wired `scripts/release_stamp.js` to keep `CITATION.cff` `version` and `date-released` automatically synchronized on every release.
@@ -18,7 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unified `src-tauri/Cargo.toml` license metadata to `GPL-3.0-or-later` matching the workspace `LICENSE`.
 - Updated `README.md` and workspace architecture rules to accurately position `saes-ai` as the conversational assistant backend for `saes-ui` (without an MCP server) and `saes-plugins` as the dedicated agentic coding skills repository.
 
-## [Released]
+### Updated Repositories
+- **saes**: `2.1.1` → `2.2.0`
+- **saes-ai**: `0.5.0` → `0.6.0`
+- **saes-ui**: `0.5.0` → `0.6.0`
+- **saes-plugins**: `1.1.0` (updated to `970dafb`)
 
 ## [1.1.1] — 2026-11-27 (@rorro6787)
 
