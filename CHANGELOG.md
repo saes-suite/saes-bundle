@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Updated `CITATION.cff` to use the permanent Zenodo Concept DOI (`10.5281/zenodo.15683419`) so automated releases always resolve to the latest Zenodo snapshot without stale version-specific DOIs.
+
 ## [Released]
 
 ## [1.2.0] — 2026-12-02 (@rorro6787)
