@@ -129,12 +129,19 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          submodules: recursive
 
       - name: Apply bumped release metadata
         uses: actions/download-artifact@v4
         with:
           name: release-metadata
           path: .
+
+      - name: Build full source archive (with submodules) for Zenodo
+        env:
+          TAG: v${{ needs.prepare.outputs.version }}
+        run: |
+          python3 scripts/build_source_archive.py "$TAG" --output-dir /tmp/zenodo-dist
 
       - name: Copy previous release assets and publish release
         env:
@@ -161,22 +168,18 @@ jobs:
           if [ -n "$PREV_TAG" ]; then
             echo "Copying desktop assets from $PREV_TAG..."
             gh release download "$PREV_TAG" --dir prev_assets --repo "${{ github.repository }}" || true
+            rm -f prev_assets/saes-bundle-*-full-source.tar.gz prev_assets/saes-bundle-*-full-source.tar.gz.sha256
             printf "\n> **Note:** Desktop installers were carried over from \`%s\`.\n" "$PREV_TAG" >> release_notes.md
           fi
 
-          if [ -n "$(ls -A prev_assets 2>/dev/null)" ]; then
-            gh release create "$TAG" prev_assets/* \
-              --title "SAES $TAG" \
-              --notes-file release_notes.md \
-              --target "$TARGET_SHA" \
-              --repo "${{ github.repository }}"
-          else
-            gh release create "$TAG" \
-              --title "SAES $TAG" \
-              --notes-file release_notes.md \
-              --target "$TARGET_SHA" \
-              --repo "${{ github.repository }}"
-          fi
+          cp /tmp/zenodo-dist/saes-bundle-"${TAG}"-full-source.tar.gz prev_assets/
+          cp /tmp/zenodo-dist/saes-bundle-"${TAG}"-full-source.tar.gz.sha256 prev_assets/
+
+          gh release create "$TAG" prev_assets/* \
+            --title "SAES $TAG" \
+            --notes-file release_notes.md \
+            --target "$TARGET_SHA" \
+            --repo "${{ github.repository }}"
 
   commit-and-push:
     name: Commit & Push Release Stamp
