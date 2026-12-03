@@ -146,6 +146,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.checkout_ref || github.ref }}
+          submodules: recursive
 
       - name: Apply bumped release metadata
         if: inputs.use_release_metadata
@@ -153,6 +154,12 @@ jobs:
         with:
           name: release-metadata
           path: .
+
+      - name: Build full source archive (with submodules) for Zenodo
+        env:
+          TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          python3 scripts/build_source_archive.py "$TAG" --output-dir /tmp/zenodo-dist
 
       - name: Publish draft release once all platforms succeed
         env:
@@ -174,6 +181,11 @@ jobs:
                   match.group(0).strip() + "\n", encoding="utf-8"
               )
           EOF
+          gh release upload "$TAG" \
+            "/tmp/zenodo-dist/saes-bundle-${TAG}-full-source.tar.gz" \
+            "/tmp/zenodo-dist/saes-bundle-${TAG}-full-source.tar.gz.sha256" \
+            --clobber \
+            --repo "${{ github.repository }}"
           if [ -s release_notes.md ]; then
             gh release edit "$TAG" --notes-file release_notes.md --draft=false --repo "${{ github.repository }}"
           else
