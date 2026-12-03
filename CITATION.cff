@@ -3,7 +3,15 @@ message: "If you use the SAES ecosystem (core library, Studio Web/Desktop workbe
 type: software
 title: "SAES Suite: Stochastic Algorithm Evaluation Suite Ecosystem"
 version: "1.2.0"
-date-released: "2026-12-02"
+date-released: "2026-12-03"
+doi: 10.5281/zenodo.24781015
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24781015
+    description: Version-specific Zenodo archive for SAES Suite v1.2.0 (saes v2.2.0)
+  - type: doi
+    value: 10.5281/zenodo.15683419
+    description: Concept DOI representing all versions of SAES on Zenodo
 abstract: >-
   Unified API-first ecosystem for reproducible statistical evaluation of stochastic
   algorithms, combining the core Python statistical library and Pareto/EAF plugin
@@ -14,9 +22,11 @@ authors:
   - family-names: Carreira
     given-names: Emilio R.
     affiliation: "University of Málaga"
+    orcid: "https://orcid.org/0009-0007-5851-533X"
   - family-names: Nebro
     given-names: Antonio J.
     affiliation: "University of Málaga"
+    orcid: "https://orcid.org/0000-0001-5580-0484"
 repository-code: "https://github.com/saes-suite/saes-bundle"
 repository-artifact: "https://pypi.org/project/SAES/"
 url: "https://saes-suite.github.io/saes/"

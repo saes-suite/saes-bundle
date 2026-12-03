@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Unified `src-tauri/Cargo.toml` license metadata to `GPL-3.0-or-later` matching the workspace `LICENSE`.
 - Updated `README.md` and workspace architecture rules to accurately position `saes-ai` as the conversational assistant backend for `saes-ui` (without an MCP server) and `saes-plugins` as the dedicated agentic coding skills repository.
+- Added Zenodo Version DOI (`10.5281/zenodo.24781015`), Concept DOI (`10.5281/zenodo.15683419`), and author ORCIDs to `CITATION.cff`, and added the Zenodo DOI badge to `README.md`.
 
 ### Updated Repositories
 - **saes**: `2.1.1` → `2.2.0`
