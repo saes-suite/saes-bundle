@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [Released]
+
+## [1.3.0] — 2026-12-03 (@rorro6787)
+
 ### Added
 
 - Added `scripts/build_source_archive.py` and wired GitHub Release workflows (`desktop-build.yml` and `release-stamp.yml`) to automatically attach a self-contained `saes-bundle-vX.Y.Z-full-source.tar.gz` archive (with all Git submodules populated and stamped release metadata) plus its `.sha256` checksum for direct Zenodo archival.
@@ -15,7 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Updated `CITATION.cff` to use the permanent Zenodo Concept DOI (`10.5281/zenodo.15683419`) so automated releases always resolve to the latest Zenodo snapshot without stale version-specific DOIs.
 
-## [Released]
+### Updated Repositories
+- **saes**: `2.2.0` → `2.3.0`
+- **saes-ai**: `0.6.0` → `0.7.0`
+- **saes-ui**: `0.6.0` → `0.7.0`
+- **saes-plugins**: `1.1.0` → `1.3.0`
 
 ## [1.2.0] — 2026-12-02 (@rorro6787)
 
