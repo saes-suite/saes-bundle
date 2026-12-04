@@ -1,0 +1,45 @@
+# Exclude VCS, local environments, build caches, desktop/paper/docs folders from Cloud Build uploads
+.git/
+**/.git/
+.github/
+**/.github/
+
+# Python virtualenvs & caches
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+.coverage
+**/.coverage
+**/dist/
+**/build/
+
+# Node / pnpm
+.pnpm-store/
+**/node_modules/
+saes-ui/dist/
+saes-ui/.test-dist/
+
+# Non-web directories not used by Cloud Build
+src-tauri/
+packaging/
+saes-paper/
+saes-plugins/
+examples/
+scripts/
+site/
+saes/site/
+saes/docs/
+saes/datasets/
+saes/tests/
+saes-ai/tests/
+saes-ui/tests/
+
+# Local secrets & OS noise
+.env
+.env.*
+.DS_Store
+**/.DS_Store
+image.png

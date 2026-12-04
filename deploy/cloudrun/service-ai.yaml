@@ -37,7 +37,7 @@ spec:
       containers:
         # 1. Public ingress container: Nginx serving saes-ui + proxying /api and /ai over loopback
         - name: web
-          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-web:latest
+          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-web:__TAG__
           ports:
             - name: http1
               containerPort: 8080
@@ -63,12 +63,12 @@ spec:
 
         # 2. Internal sidecar: SAES core statistical REST API
         - name: saes
-          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-api:latest
+          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-api:__TAG__
           command: ["uvicorn"]
           args:
             - saes.server.app:app
             - --host
-            - 127.0.0.1
+            - 0.0.0.0
             - --port
             - "8060"
             - --workers
@@ -118,20 +118,21 @@ spec:
               port: 8060
             initialDelaySeconds: 2
             periodSeconds: 3
-            failureThreshold: 20
+            timeoutSeconds: 3
+            failureThreshold: 30
           resources:
             limits:
-              cpu: "1.5"
+              cpu: "2.0"
               memory: 1536Mi
 
         # 3. Internal sidecar: SAES-AI managed assistant (Gemini default; swap provider/secret as needed)
         - name: saes-ai
-          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-ai:latest
+          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-ai:__TAG__
           command: ["uvicorn"]
           args:
             - saes_ai.server.app:app
             - --host
-            - 127.0.0.1
+            - 0.0.0.0
             - --port
             - "8070"
             - --workers
@@ -186,7 +187,8 @@ spec:
               port: 8070
             initialDelaySeconds: 2
             periodSeconds: 3
-            failureThreshold: 20
+            timeoutSeconds: 3
+            failureThreshold: 30
           resources:
             limits:
               cpu: "1.0"

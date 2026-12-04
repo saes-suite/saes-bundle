@@ -83,7 +83,7 @@ gcloud builds submit \
 ### Variant A — Core Workbench Without Chatbot (lowest cost)
 
 ```bash
-sed "s|__REGION__|${REGION}|g; s|__PROJECT_ID__|${PROJECT_ID}|g; s|__REPO__|${REPO}|g" \
+sed "s|__REGION__|${REGION}|g; s|__PROJECT_ID__|${PROJECT_ID}|g; s|__REPO__|${REPO}|g; s|__TAG__|latest|g" \
   deploy/cloudrun/service.yaml | gcloud run services replace - --region "$REGION"
 
 gcloud run services add-iam-policy-binding saes-web \
@@ -95,7 +95,7 @@ gcloud run services add-iam-policy-binding saes-web \
 ### Variant B — Core Workbench + Managed Gemini Chatbot
 
 ```bash
-sed "s|__REGION__|${REGION}|g; s|__PROJECT_ID__|${PROJECT_ID}|g; s|__REPO__|${REPO}|g" \
+sed "s|__REGION__|${REGION}|g; s|__PROJECT_ID__|${PROJECT_ID}|g; s|__REPO__|${REPO}|g; s|__TAG__|latest|g" \
   deploy/cloudrun/service-ai.yaml | gcloud run services replace - --region "$REGION"
 
 gcloud run services add-iam-policy-binding saes-web \
@@ -108,6 +108,17 @@ Get your live HTTPS URL:
 
 ```bash
 gcloud run services describe saes-web --region="$REGION" --format='value(status.url)'
+```
+
+### Automated Redeploy Script
+
+For subsequent updates, use [`deploy/cloudrun/deploy.sh`](deploy.sh) (uses a unique git-SHA + timestamp image tag so Cloud Run always rolls a fresh revision, then verifies `/api/health` and `/ai/api/v1/chat/status`):
+
+```bash
+./deploy/cloudrun/deploy.sh --sync          # git pull + submodules + build + deploy with chatbot
+./deploy/cloudrun/deploy.sh --no-ai         # deploy without chatbot
+./deploy/cloudrun/deploy.sh --skip-build    # re-apply YAML changes without rebuilding images
+# or from repo root: make deploy-cloudrun / make deploy-cloudrun-no-ai
 ```
 
 ---
