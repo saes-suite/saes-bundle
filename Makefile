@@ -1,4 +1,4 @@
-.PHONY: help install start start-desktop stop status start-saes start-ai start-ai-debug start-ui start-ui-desktop start-docs docs docs-serve docs-preview docker docker-up docker-down docker-web-up docker-web-ai-up docker-web-down build-backend build-desktop lint format test ci version release-dry-run release-stamp branch sync-branch
+.PHONY: help install start start-desktop stop status start-saes start-ai start-ai-debug start-ui start-ui-desktop start-docs docs docs-serve docs-preview docker docker-up docker-down docker-web-up docker-web-ai-up docker-web-down deploy-cloudrun deploy-cloudrun-no-ai build-backend build-desktop lint format test ci version release-dry-run release-stamp branch sync-branch
 
 SHELL := /bin/bash
 export PATH := $(HOME)/.cargo/bin:/opt/homebrew/bin:$(PATH)
@@ -107,6 +107,12 @@ docker-web-ai-up: ## Start public multi-user web stack with managed chatbot (req
 
 docker-web-down: ## Stop public multi-user web stack containers
 	docker compose -f docker-compose.web.yml --profile ai down
+
+deploy-cloudrun: ## Build and deploy SAES + managed chatbot to Google Cloud Run
+	./deploy/cloudrun/deploy.sh --ai
+
+deploy-cloudrun-no-ai: ## Build and deploy SAES (without chatbot) to Google Cloud Run
+	./deploy/cloudrun/deploy.sh --no-ai
 
 # ── Desktop Packaging (Umbrella) ─────────────────────────────
 build-backend: ## Package saes + saes-ai into the saes-backend PyInstaller sidecar

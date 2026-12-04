@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added one-command Google Cloud Run build and redeploy automation script (`deploy/cloudrun/deploy.sh`), `.gcloudignore` packaging optimization, and `Makefile` Cloud Run orchestration targets supporting both managed-AI (`--ai`) and zero-chatbot (`--no-ai`) deployments.
+
+### Changed
+
+- Updated Google Cloud Run multi-container manifests (`deploy/cloudrun/service.yaml`, `deploy/cloudrun/service-ai.yaml`) and documentation (`deploy/cloudrun/README.md`).
+
 ## [Released]
 
 ## [1.4.0] — 2026-12-04 (@rorro6787)

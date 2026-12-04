@@ -38,7 +38,7 @@ spec:
       containers:
         # 1. Public ingress container: Nginx serving saes-ui + reverse-proxying /api -> 127.0.0.1:8060
         - name: web
-          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-web:latest
+          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-web:__TAG__
           ports:
             - name: http1
               containerPort: 8080
@@ -64,12 +64,12 @@ spec:
 
         # 2. Internal sidecar: SAES core statistical REST API (not directly exposed to the internet)
         - name: saes
-          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-api:latest
+          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-api:__TAG__
           command: ["uvicorn"]
           args:
             - saes.server.app:app
             - --host
-            - 127.0.0.1
+            - 0.0.0.0
             - --port
             - "8060"
             - --workers
@@ -119,8 +119,9 @@ spec:
               port: 8060
             initialDelaySeconds: 2
             periodSeconds: 3
-            failureThreshold: 20
+            timeoutSeconds: 3
+            failureThreshold: 30
           resources:
             limits:
-              cpu: "1.5"
+              cpu: "2.0"
               memory: 1536Mi
