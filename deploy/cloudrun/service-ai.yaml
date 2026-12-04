@@ -1,0 +1,193 @@
+# Google Cloud Run Multi-Container Service — Variant B: SAES Workbench + Managed Gemini Chatbot
+#
+# Replace __REGION__, __PROJECT_ID__, and __REPO__ before deploying, or use:
+#   sed "s|__REGION__|$REGION|g; s|__PROJECT_ID__|$PROJECT_ID|g; s|__REPO__|$REPO|g" \
+#     deploy/cloudrun/service-ai.yaml | gcloud run services replace - --region "$REGION"
+
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: saes-web
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "1"
+        run.googleapis.com/execution-environment: gen2
+        run.googleapis.com/startup-cpu-boost: "true"
+        run.googleapis.com/container-dependencies: '{"web":["saes","saes-ai"]}'
+    spec:
+      containerConcurrency: 40
+      timeoutSeconds: 300
+      volumes:
+        # Default: fast in-memory shared volume between `saes` and `saes-ai`.
+        # For persistent 24h sessions across scale-to-zero or multiple instances, replace with GCS FUSE:
+        #   - name: datasets
+        #     csi:
+        #       driver: gcsfuse.run.googleapis.com
+        #       volumeAttributes:
+        #         bucketName: YOUR_SAES_SESSIONS_BUCKET
+        - name: datasets
+          emptyDir:
+            medium: Memory
+            sizeLimit: 512Mi
+      containers:
+        # 1. Public ingress container: Nginx serving saes-ui + proxying /api and /ai over loopback
+        - name: web
+          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-web:latest
+          ports:
+            - name: http1
+              containerPort: 8080
+          env:
+            - name: SAES_NGINX_SAES_UPSTREAM
+              value: http://127.0.0.1:8060
+            - name: SAES_NGINX_AI_UPSTREAM
+              value: http://127.0.0.1:8070
+            - name: SAES_NGINX_RESOLVER
+              value: ""
+            - name: SAES_NGINX_MAX_BODY_SIZE
+              value: 22m
+            - name: SAES_NGINX_READ_TIMEOUT
+              value: 180s
+            - name: SAES_NGINX_API_RATE
+              value: 30r/s
+            - name: SAES_NGINX_AI_RATE
+              value: 5r/s
+          resources:
+            limits:
+              cpu: "0.5"
+              memory: 256Mi
+
+        # 2. Internal sidecar: SAES core statistical REST API
+        - name: saes
+          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-api:latest
+          command: ["uvicorn"]
+          args:
+            - saes.server.app:app
+            - --host
+            - 127.0.0.1
+            - --port
+            - "8060"
+            - --workers
+            - "2"
+            - --timeout-keep-alive
+            - "65"
+          env:
+            - name: SAES_DATASETS_DIR
+              value: /data/datasets
+            - name: SAES_MULTIUSER_MODE
+              value: "true"
+            - name: SAES_COOKIE_SECURE
+              value: "true"
+            - name: SAES_COOKIE_SAMESITE
+              value: lax
+            - name: SAES_MAX_UPLOAD_MB
+              value: "20"
+            - name: SAES_MAX_DATASETS_PER_SESSION
+              value: "20"
+            - name: SAES_SESSION_TTL_HOURS
+              value: "24"
+            - name: SAES_CLEANUP_INTERVAL_MINUTES
+              value: "30"
+            - name: SAES_RATE_LIMIT_RPM
+              value: "120"
+            - name: SAES_TRUST_PROXY_HEADERS
+              value: "true"
+            - name: OMP_NUM_THREADS
+              value: "1"
+            - name: OPENBLAS_NUM_THREADS
+              value: "1"
+            - name: MKL_NUM_THREADS
+              value: "1"
+            - name: NUMEXPR_NUM_THREADS
+              value: "1"
+            - name: SAES_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: saes-session-secret
+                  key: latest
+          volumeMounts:
+            - name: datasets
+              mountPath: /data/datasets
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8060
+            initialDelaySeconds: 2
+            periodSeconds: 3
+            failureThreshold: 20
+          resources:
+            limits:
+              cpu: "1.5"
+              memory: 1536Mi
+
+        # 3. Internal sidecar: SAES-AI managed assistant (Gemini default; swap provider/secret as needed)
+        - name: saes-ai
+          image: __REGION__-docker.pkg.dev/__PROJECT_ID__/__REPO__/saes-ai:latest
+          command: ["uvicorn"]
+          args:
+            - saes_ai.server.app:app
+            - --host
+            - 127.0.0.1
+            - --port
+            - "8070"
+            - --workers
+            - "1"
+            - --timeout-keep-alive
+            - "120"
+          env:
+            - name: SAES_DATASETS_DIR
+              value: /data/datasets
+            - name: SAES_MULTIUSER_MODE
+              value: "true"
+            - name: SAES_COOKIE_SECURE
+              value: "true"
+            - name: SAES_COOKIE_SAMESITE
+              value: lax
+            - name: SAES_MAX_UPLOAD_MB
+              value: "20"
+            - name: SAES_MAX_DATASETS_PER_SESSION
+              value: "20"
+            - name: SAES_AI_PROVIDER
+              value: gemini
+            - name: SAES_AI_MODEL
+              value: gemini-2.5-flash
+            - name: SAES_AI_RATE_LIMIT_RPM
+              value: "20"
+            - name: SAES_TRUST_PROXY_HEADERS
+              value: "true"
+            - name: OMP_NUM_THREADS
+              value: "1"
+            - name: OPENBLAS_NUM_THREADS
+              value: "1"
+            - name: MKL_NUM_THREADS
+              value: "1"
+            - name: NUMEXPR_NUM_THREADS
+              value: "1"
+            - name: SAES_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: saes-session-secret
+                  key: latest
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: saes-gemini-api-key
+                  key: latest
+          volumeMounts:
+            - name: datasets
+              mountPath: /data/datasets
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8070
+            initialDelaySeconds: 2
+            periodSeconds: 3
+            failureThreshold: 20
+          resources:
+            limits:
+              cpu: "1.0"
+              memory: 1024Mi

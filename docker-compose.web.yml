@@ -1,0 +1,131 @@
+# Alternative Public Multi-User Web Production Stack for SAES
+#
+# Usage:
+#   1. Copy `deploy/web/.env.web.example` -> `.env.web` and set `SAES_SESSION_SECRET`.
+#   2. Without chatbot (core statistical workbench only):
+#        docker compose -f docker-compose.web.yml --env-file .env.web up -d --build
+#   3. With managed server-configured chatbot:
+#        docker compose -f docker-compose.web.yml --env-file .env.web --profile ai up -d --build
+#
+# Existing local dev, Desktop Tauri v2, and `docker-compose.yml` workflows remain untouched.
+
+services:
+  saes:
+    build:
+      context: ./saes
+      dockerfile: Dockerfile
+    command:
+      - sh
+      - -c
+      - exec uvicorn saes.server.app:app --host 0.0.0.0 --port 8060 --workers $${SAES_WORKERS:-2} --timeout-keep-alive 65
+    environment:
+      PYTHONUNBUFFERED: "1"
+      MPLBACKEND: "Agg"
+      SAES_DATASETS_DIR: /data/datasets
+      SAES_MULTIUSER_MODE: "true"
+      SAES_SESSION_SECRET: ${SAES_SESSION_SECRET:?SAES_SESSION_SECRET must be set in .env.web}
+      SAES_COOKIE_SECURE: ${SAES_COOKIE_SECURE:-false}
+      SAES_COOKIE_SAMESITE: ${SAES_COOKIE_SAMESITE:-lax}
+      SAES_MAX_UPLOAD_MB: ${SAES_MAX_UPLOAD_MB:-20}
+      SAES_MAX_DATASETS_PER_SESSION: ${SAES_MAX_DATASETS_PER_SESSION:-20}
+      SAES_SESSION_TTL_HOURS: ${SAES_SESSION_TTL_HOURS:-24}
+      SAES_CLEANUP_INTERVAL_MINUTES: ${SAES_CLEANUP_INTERVAL_MINUTES:-30}
+      SAES_CORS_ORIGINS: ${SAES_CORS_ORIGINS:-http://localhost:8080}
+      SAES_RATE_LIMIT_RPM: ${SAES_RATE_LIMIT_RPM:-120}
+      SAES_TRUST_PROXY_HEADERS: "true"
+      SAES_WORKERS: ${SAES_WORKERS:-2}
+      OMP_NUM_THREADS: ${SAES_BLAS_THREADS:-1}
+      OPENBLAS_NUM_THREADS: ${SAES_BLAS_THREADS:-1}
+      MKL_NUM_THREADS: ${SAES_BLAS_THREADS:-1}
+      NUMEXPR_NUM_THREADS: ${SAES_BLAS_THREADS:-1}
+    volumes:
+      - saes_web_datasets:/data/datasets
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8060/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${SAES_CPU_LIMIT:-2.0}"
+          memory: ${SAES_MEM_LIMIT:-2G}
+    restart: unless-stopped
+
+  saes-ai:
+    profiles: ["ai"]
+    build:
+      context: .
+      dockerfile: deploy/web/Dockerfile.saes-ai
+    command:
+      - sh
+      - -c
+      - exec uvicorn saes_ai.server.app:app --host 0.0.0.0 --port 8070 --workers $${SAES_AI_WORKERS:-1} --timeout-keep-alive 120
+    environment:
+      PYTHONUNBUFFERED: "1"
+      MPLBACKEND: "Agg"
+      SAES_IN_DOCKER: "1"
+      SAES_DATASETS_DIR: /data/datasets
+      SAES_MULTIUSER_MODE: "true"
+      SAES_SESSION_SECRET: ${SAES_SESSION_SECRET:?SAES_SESSION_SECRET must be set in .env.web}
+      SAES_COOKIE_SECURE: ${SAES_COOKIE_SECURE:-false}
+      SAES_COOKIE_SAMESITE: ${SAES_COOKIE_SAMESITE:-lax}
+      SAES_MAX_UPLOAD_MB: ${SAES_MAX_UPLOAD_MB:-20}
+      SAES_MAX_DATASETS_PER_SESSION: ${SAES_MAX_DATASETS_PER_SESSION:-20}
+      SAES_CORS_ORIGINS: ${SAES_CORS_ORIGINS:-http://localhost:8080}
+      SAES_AI_ENABLED: ${SAES_AI_ENABLED:-}
+      SAES_AI_PROVIDER: ${SAES_AI_PROVIDER:-}
+      SAES_AI_MODEL: ${SAES_AI_MODEL:-}
+      SAES_AI_BASE_URL: ${SAES_AI_BASE_URL:-}
+      SAES_AI_LOG_LEVEL: ${SAES_AI_LOG_LEVEL:-INFO}
+      SAES_AI_RATE_LIMIT_RPM: ${SAES_AI_RATE_LIMIT_RPM:-30}
+      SAES_TRUST_PROXY_HEADERS: "true"
+      SAES_AI_WORKERS: ${SAES_AI_WORKERS:-1}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      OLLAMA_HOST: ${OLLAMA_HOST:-}
+      OMP_NUM_THREADS: ${SAES_BLAS_THREADS:-1}
+      OPENBLAS_NUM_THREADS: ${SAES_BLAS_THREADS:-1}
+      MKL_NUM_THREADS: ${SAES_BLAS_THREADS:-1}
+      NUMEXPR_NUM_THREADS: ${SAES_BLAS_THREADS:-1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - saes_web_datasets:/data/datasets
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8070/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${SAES_AI_CPU_LIMIT:-1.0}"
+          memory: ${SAES_AI_MEM_LIMIT:-1G}
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web/Dockerfile.web
+      args:
+        VITE_SAES_API_URL: /api
+        VITE_SAES_AI_URL: /ai
+    ports:
+      - "${SAES_WEB_PORT:-8080}:80"
+    environment:
+      SAES_NGINX_MAX_BODY_SIZE: ${SAES_NGINX_MAX_BODY_SIZE:-22m}
+      SAES_NGINX_READ_TIMEOUT: ${SAES_NGINX_READ_TIMEOUT:-180s}
+      SAES_NGINX_API_RATE: ${SAES_NGINX_API_RATE:-30r/s}
+      SAES_NGINX_AI_RATE: ${SAES_NGINX_AI_RATE:-5r/s}
+    depends_on:
+      saes:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  saes_web_datasets:

@@ -1,4 +1,4 @@
-.PHONY: help install start start-desktop stop status start-saes start-ai start-ai-debug start-ui start-ui-desktop start-docs docs docs-serve docs-preview docker docker-up docker-down build-backend build-desktop lint format test ci version release-dry-run release-stamp branch sync-branch
+.PHONY: help install start start-desktop stop status start-saes start-ai start-ai-debug start-ui start-ui-desktop start-docs docs docs-serve docs-preview docker docker-up docker-down docker-web-up docker-web-ai-up docker-web-down build-backend build-desktop lint format test ci version release-dry-run release-stamp branch sync-branch
 
 SHELL := /bin/bash
 export PATH := $(HOME)/.cargo/bin:/opt/homebrew/bin:$(PATH)
@@ -98,6 +98,15 @@ docker-up: ## Rebuild images from remote tags and start services with Docker Com
 
 docker-down: ## Stop and remove Docker Compose containers
 	docker compose down
+
+docker-web-up: ## Start public multi-user web stack without chatbot (requires .env.web)
+	docker compose -f docker-compose.web.yml --env-file .env.web up -d --build
+
+docker-web-ai-up: ## Start public multi-user web stack with managed chatbot (requires .env.web)
+	docker compose -f docker-compose.web.yml --env-file .env.web --profile ai up -d --build
+
+docker-web-down: ## Stop public multi-user web stack containers
+	docker compose -f docker-compose.web.yml --profile ai down
 
 # ── Desktop Packaging (Umbrella) ─────────────────────────────
 build-backend: ## Package saes + saes-ai into the saes-backend PyInstaller sidecar

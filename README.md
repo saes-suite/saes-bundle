@@ -68,6 +68,19 @@ make docker-down    # Stop and remove Docker Compose containers
 - **Shared datasets**: Persisted in the `saes_datasets` Docker volume (`/data/datasets` via `SAES_DATASETS_DIR`).
 - **LLM providers**: Pass `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `GEMINI_API_KEY` in the environment (or `.env`). Host **Ollama** is detected automatically via `host.docker.internal:11434` (override with `OLLAMA_HOST` if needed).
 
+### Public Multi-User Web Production Mode (Opt-In)
+
+For hosting SAES publicly for multiple anonymous users behind a single-origin Nginx reverse proxy (session-isolated datasets with TTL cleanup, read-only built-in benchmarks, upload limits, IP rate limiting, and optional server-managed chatbot), use [`docker-compose.web.yml`](docker-compose.web.yml) and see [`deploy/web/README.md`](deploy/web/README.md):
+
+```bash
+cp deploy/web/.env.web.example .env.web   # set SAES_SESSION_SECRET (+ optional LLM provider/model)
+make docker-web-up                        # Core workbench without chatbot
+make docker-web-ai-up                     # Core workbench + server-managed chatbot
+make docker-web-down                      # Stop web production stack
+```
+
+For serverless deployment with automatic HTTPS on **Google Cloud Run** (using the same containers), see [`deploy/cloudrun/README.md`](deploy/cloudrun/README.md).
+
 ---
 
 ## Desktop App Installation (macOS)

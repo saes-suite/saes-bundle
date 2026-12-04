@@ -1,0 +1,37 @@
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+COPY saes-ui/package.json saes-ui/pnpm-lock.yaml saes-ui/pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+
+COPY saes-ui/ .
+
+ARG VITE_SAES_API_URL=/api
+ARG VITE_SAES_AI_URL=/ai
+ENV VITE_SAES_API_URL=$VITE_SAES_API_URL \
+    VITE_SAES_AI_URL=$VITE_SAES_AI_URL
+
+RUN pnpm build
+
+FROM nginx:1.27-alpine
+
+COPY deploy/web/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Defaults for Docker Compose; overridden automatically on Cloud Run ($PORT, 127.0.0.1 upstreams)
+ENV PORT=80 \
+    SAES_NGINX_SAES_UPSTREAM=http://saes:8060 \
+    SAES_NGINX_AI_UPSTREAM=http://saes-ai:8070 \
+    SAES_NGINX_RESOLVER="resolver 127.0.0.11 valid=30s ipv6=off;" \
+    SAES_NGINX_MAX_BODY_SIZE=22m \
+    SAES_NGINX_READ_TIMEOUT=180s \
+    SAES_NGINX_API_RATE=30r/s \
+    SAES_NGINX_AI_RATE=5r/s \
+    NGINX_ENVSUBST_FILTER="^(PORT|SAES_NGINX_)"
+
+EXPOSE 80 8080
+
+CMD ["nginx", "-g", "daemon off;"]
