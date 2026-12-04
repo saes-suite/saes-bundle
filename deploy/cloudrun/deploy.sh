@@ -64,7 +64,9 @@ fi
 
 if [[ -z "${TAG:-}" ]]; then
   if [[ "${SKIP_BUILD}" == "true" ]]; then
-    TAG="latest"
+    CURRENT_IMG="$(gcloud run services describe "${SERVICE}" --project "${PROJECT_ID}" --region "${REGION}" --format='value(spec.template.spec.containers[0].image)' 2>/dev/null || true)"
+    TAG="${CURRENT_IMG##*:}"
+    TAG="${TAG:-latest}"
   else
     GIT_SHA="$(git rev-parse --short HEAD 2>/dev/null || echo "manual")"
     TAG="${GIT_SHA}-$(date -u +%Y%m%d%H%M%S)"

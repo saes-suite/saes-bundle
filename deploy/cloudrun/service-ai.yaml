@@ -155,7 +155,7 @@ spec:
             - name: SAES_AI_PROVIDER
               value: gemini
             - name: SAES_AI_MODEL
-              value: gemini-2.5-flash
+              value: gemini-flash-latest
             - name: SAES_AI_RATE_LIMIT_RPM
               value: "20"
             - name: SAES_TRUST_PROXY_HEADERS
