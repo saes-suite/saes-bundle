@@ -7,13 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [Released]
+
+## [1.4.0] — 2026-12-04 (@rorro6787)
+
 ### Added
 
 - Added opt-in public multi-user web production deployment stack (`docker-compose.web.yml`, `deploy/web/nginx.conf.template`, `deploy/web/Dockerfile.web`, `deploy/web/Dockerfile.saes-ai`, `deploy/web/.env.web.example`, `deploy/web/README.md`) with single-origin Nginx reverse proxying (`/`, `/api/`, `/ai/`), unbuffered NDJSON streaming, upload/timeout limits, IP rate limiting, configurable Uvicorn workers and BLAS thread caps, and both no-chatbot and `--profile ai` managed-chatbot variants.
 - Added `make docker-web-up`, `make docker-web-ai-up`, and `make docker-web-down` orchestration targets in `Makefile`.
 - Added Google Cloud Run multi-container deployment manifests and Cloud Build pipeline (`deploy/cloudrun/cloudbuild.yaml`, `deploy/cloudrun/service.yaml`, `deploy/cloudrun/service-ai.yaml`, `deploy/cloudrun/README.md`) reusing the same configurable Nginx/API/AI images.
 
-## [Released]
+### Updated Repositories
+- **saes**: `2.3.0` → `2.4.0`
+- **saes-ai**: `0.7.0` → `0.8.0`
+- **saes-ui**: `0.7.0` → `0.8.0`
 
 ## [1.3.0] — 2026-12-03 (@rorro6787)
 
