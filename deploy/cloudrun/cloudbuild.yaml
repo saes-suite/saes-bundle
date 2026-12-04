@@ -1,0 +1,55 @@
+# Cloud Build pipeline to build and push SAES Web, Core API, and optional AI images
+# to Google Artifact Registry (no local Docker daemon required).
+#
+# Usage:
+#   gcloud builds submit \
+#     --config deploy/cloudrun/cloudbuild.yaml \
+#     --substitutions=_REGION=europe-west1,_REPO=saes,_TAG=latest .
+
+substitutions:
+  _REGION: europe-west1
+  _REPO: saes
+  _TAG: latest
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    id: build-web
+    args:
+      - build
+      - -f
+      - deploy/web/Dockerfile.web
+      - --build-arg
+      - VITE_SAES_API_URL=/api
+      - --build-arg
+      - VITE_SAES_AI_URL=/ai
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/saes-web:${_TAG}
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    id: build-saes
+    args:
+      - build
+      - -f
+      - saes/Dockerfile
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/saes-api:${_TAG}
+      - ./saes
+
+  - name: gcr.io/cloud-builders/docker
+    id: build-saes-ai
+    args:
+      - build
+      - -f
+      - deploy/web/Dockerfile.saes-ai
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/saes-ai:${_TAG}
+      - .
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/saes-web:${_TAG}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/saes-api:${_TAG}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/saes-ai:${_TAG}
+
+options:
+  machineType: E2_HIGHCPU_8

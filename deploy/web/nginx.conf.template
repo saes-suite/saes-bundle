@@ -1,0 +1,113 @@
+map $http_x_forwarded_proto $saes_forwarded_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+limit_req_zone $binary_remote_addr zone=saes_api:10m rate=${SAES_NGINX_API_RATE};
+limit_req_zone $binary_remote_addr zone=saes_ai:10m rate=${SAES_NGINX_AI_RATE};
+
+server {
+    listen ${PORT};
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Optional DNS resolver (Docker Compose embedded DNS; empty on Cloud Run loopback sidecars)
+    ${SAES_NGINX_RESOLVER}
+
+    # Upload limit aligned with SAES_MAX_UPLOAD_MB
+    client_max_body_size ${SAES_NGINX_MAX_BODY_SIZE};
+
+    # Baseline security headers
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml text/javascript image/svg+xml;
+    gzip_min_length 1024;
+
+    # Core SAES API (/api/* -> saes:8060/* or 127.0.0.1:8060/*)
+    location /api/ {
+        limit_req zone=saes_api burst=40 nodelay;
+        limit_req_status 429;
+
+        set $saes_upstream ${SAES_NGINX_SAES_UPSTREAM};
+        rewrite ^/api/(.*)$ /$1 break;
+
+        proxy_pass $saes_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $saes_forwarded_proto;
+
+        proxy_connect_timeout 10s;
+        proxy_send_timeout ${SAES_NGINX_READ_TIMEOUT};
+        proxy_read_timeout ${SAES_NGINX_READ_TIMEOUT};
+    }
+
+    # Chatbot capability probe: returns clean disabled JSON when `saes-ai` is omitted
+    location = /ai/api/v1/chat/status {
+        set $saes_ai_upstream ${SAES_NGINX_AI_UPSTREAM};
+        proxy_pass $saes_ai_upstream/api/v1/chat/status;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $saes_forwarded_proto;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 5s;
+
+        proxy_intercept_errors on;
+        error_page 502 503 504 = @ai_status_disabled;
+    }
+
+    location @ai_status_disabled {
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+        return 200 '{"enabled":false,"mode":"disabled","allow_provider_config":false,"multiuser_mode":true,"provider":null,"model":null,"reason":"AI assistant service is not enabled in this deployment."}';
+    }
+
+    # SAES-AI Assistant (/ai/* -> saes-ai:8070/* or 127.0.0.1:8070/*) with unbuffered NDJSON streaming
+    location /ai/ {
+        limit_req zone=saes_ai burst=15 nodelay;
+        limit_req_status 429;
+
+        set $saes_ai_upstream ${SAES_NGINX_AI_UPSTREAM};
+        rewrite ^/ai/(.*)$ /$1 break;
+
+        proxy_pass $saes_ai_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $saes_forwarded_proto;
+
+        proxy_buffering off;
+        proxy_cache off;
+        chunked_transfer_encoding on;
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+
+        proxy_intercept_errors on;
+        error_page 502 503 504 = @ai_unavailable;
+    }
+
+    location @ai_unavailable {
+        default_type application/json;
+        return 503 '{"detail":{"code":"CHATBOT_DISABLED","message":"AI assistant is disabled in this deployment."}}';
+    }
+
+    # Static SPA assets
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

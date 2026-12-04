@@ -25,3 +25,6 @@ src-tauri/binaries/*
 
 # Built MkDocs GitHub Pages site
 /site/
+
+# Local web deployment secrets
+.env.web
