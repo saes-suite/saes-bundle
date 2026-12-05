@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [Released]
+
+## [1.5.1] — 2026-12-05 (@rorro6787)
+
 ### Added
 
 - Added automated Zenodo release publishing (`scripts/publish_zenodo.py` and the `publish-zenodo` job in `.github/workflows/release-stamp.yml`), triggered only when a merged PR has the `publish-zenodo` label (or `publish_zenodo: true` in `workflow_dispatch`). It preserves inherited Zenodo metadata under Concept DOI `10.5281/zenodo.15683419`, versions the record using `saes/version.txt`, uploads the full-source tarball + `.sha256`, and dynamically composes the HTML description from `saes/description.md` plus current release highlights and ecosystem versions.
@@ -15,7 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Updated `saes-ui` submodule to remove duplicate guide/tutorial navigation buttons from `DatasetHub` and `ParetoHub`, keeping the single context-aware `Guide & Tutorial` button in the global header.
 
-## [Released]
+### Updated Repositories
+- **saes**: `2.4.1` → `2.4.2`
+- **saes-ui**: `0.9.0` → `0.9.1`
 
 ## [1.5.0] — 2026-12-04 (@rorro6787)
 
