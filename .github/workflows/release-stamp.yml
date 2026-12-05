@@ -23,6 +23,11 @@ on:
         options:
           - rebuild
           - copy-previous
+      publish_zenodo:
+        description: "Publish new version to Zenodo"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,6 +40,7 @@ jobs:
     outputs:
       version: ${{ steps.stamp.outputs.version }}
       desktop_mode: ${{ steps.bump.outputs.desktop_mode }}
+      publish_zenodo: ${{ steps.bump.outputs.publish_zenodo }}
 
     steps:
       - name: Checkout repository
@@ -62,6 +68,7 @@ jobs:
             echo "author=@${{ github.actor }}" >> "$GITHUB_OUTPUT"
             echo "bump=${{ inputs.bump }}" >> "$GITHUB_OUTPUT"
             echo "desktop_mode=${{ inputs.desktop_mode }}" >> "$GITHUB_OUTPUT"
+            echo "publish_zenodo=${{ inputs.publish_zenodo }}" >> "$GITHUB_OUTPUT"
           else
             BRANCH="${{ github.event.pull_request.head.ref }}"
             AUTHOR="@${{ github.event.pull_request.user.login }}"
@@ -83,6 +90,9 @@ jobs:
             else
               echo "desktop_mode=rebuild" >> "$GITHUB_OUTPUT"
             fi
+
+            PUBLISH_ZENODO=$(python3 -c 'import json, os; labels = [l["name"].lower() for l in json.loads(os.environ.get("LABELS_JSON") or "[]")]; print("true" if "publish-zenodo" in labels else "false")')
+            echo "publish_zenodo=$PUBLISH_ZENODO" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Stamp changelog and bump version
@@ -220,3 +230,38 @@ jobs:
           RELEASE_VERSION="${{ needs.prepare.outputs.version }}"
           git commit -m "Setting release v${RELEASE_VERSION} [skip ci]"
           git push
+
+  publish-zenodo:
+    name: Publish New Version to Zenodo
+    needs: [prepare, publish-desktop, copy-previous-desktop, commit-and-push]
+    if: always() && needs.prepare.outputs.publish_zenodo == 'true' && needs.commit-and-push.result == 'success'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          submodules: recursive
+
+      - name: Apply bumped release metadata
+        uses: actions/download-artifact@v4
+        with:
+          name: release-metadata
+          path: .
+
+      - name: Build full source archive (with submodules) for Zenodo
+        env:
+          TAG: v${{ needs.prepare.outputs.version }}
+        run: |
+          python3 scripts/build_source_archive.py "$TAG" --output-dir /tmp/zenodo-dist
+
+      - name: Publish new version to Zenodo
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          python3 scripts/publish_zenodo.py \
+            --bundle-version "$VERSION" \
+            --archive "/tmp/zenodo-dist/saes-bundle-v${VERSION}-full-source.tar.gz" \
+            --checksum "/tmp/zenodo-dist/saes-bundle-v${VERSION}-full-source.tar.gz.sha256"
