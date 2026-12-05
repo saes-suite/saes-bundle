@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Updated `saes` submodule with thread-safe, multi-user-safe server-side bounded LRU caching (`saes.server.cache.ServerResultCache`) for parsed datasets and computed statistical REST endpoints with automatic file-fingerprint invalidation.
+
+### Fixed
+
+- Updated `saes-ui` submodule with full in-memory workspace response caching, lazy-mounted persistent visited tabs in `VisualizeWorkspace`, toolbar overflow fixes for long metric names in `PerformanceProfilesWorkspace` and `PowerAnalysisWorkspace`, and consistent `SelectDropdown` controls in `ParetoWorkspace` EAF Diff.
+
 ## [Released]
 
 ## [1.5.1] — 2026-12-05 (@rorro6787)
