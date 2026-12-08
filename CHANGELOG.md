@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [Released]
+
+## [1.7.0] — 2026-12-08 (@rorro6787)
+
 ### Added
 
 - Added `make start-no-ai` target in the umbrella `Makefile` to launch the local dev stack (`saes`, `saes-ai`, `saes-ui`) with `SAES_AI_ENABLED=false` (chatbot disabled mode).
@@ -17,7 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `saes` submodule (`saes.plugins.pareto.plots`) to apply `bold_mode="all"` tick font weights in interactive 2D/3D Plotly Pareto plots and tick visibility/bolding in static 3D Matplotlib exports.
 - Updated `saes-ui` submodule (`ChartWorkbench.tsx`, `ParetoWorkspace.tsx`, `GuideVisuals.tsx`) so all visible visualization customization controls (`Legend`, `X Labels`, `Labels`, `Bold`, `Paper Format`, `Width`/`Height`) work end-to-end across every chart type, non-applicable controls are hidden per chart type, and Analysis Workflow step connectors no longer cross through step numbers.
 
-## [Released]
+### Updated Repositories
+- **saes**: `2.5.1` → `2.5.2`
+- **saes-ui**: `0.9.2` → `0.10.0`
 
 ## [1.6.0] — 2026-12-05 (@rorro6787)
 
