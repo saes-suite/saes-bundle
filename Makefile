@@ -1,4 +1,4 @@
-.PHONY: help install start start-desktop stop status start-saes start-ai start-ai-debug start-ui start-ui-desktop start-docs docs docs-serve docs-preview docker docker-up docker-down docker-web-up docker-web-ai-up docker-web-down deploy-cloudrun deploy-cloudrun-fast deploy-cloudrun-no-ai deploy-cloudrun-no-ai-fast build-backend build-desktop lint format test ci version release-dry-run release-stamp branch sync-branch
+.PHONY: help install start start-no-ai start-desktop stop status start-saes start-ai start-ai-debug start-ui start-ui-desktop start-docs docs docs-serve docs-preview docker docker-up docker-down docker-web-up docker-web-ai-up docker-web-down deploy-cloudrun deploy-cloudrun-fast deploy-cloudrun-no-ai deploy-cloudrun-no-ai-fast build-backend build-desktop lint format test ci version release-dry-run release-stamp branch sync-branch
 
 SHELL := /bin/bash
 export PATH := $(HOME)/.cargo/bin:/opt/homebrew/bin:$(PATH)
@@ -33,6 +33,18 @@ start: ## Start all 3 services in parallel (saes :8060, saes-ai :8070, saes-ui w
 	@trap 'kill 0' INT TERM EXIT; \
 	$(MAKE) -C saes start-api & \
 	$(MAKE) -C saes-ai start-api-debug & \
+	$(MAKE) -C saes-ui dev & \
+	wait
+
+start-no-ai: ## Start all 3 services in parallel locally with the AI chatbot disabled (SAES_AI_ENABLED=false)
+	@echo "🚀 Starting SAES services (Chatbot Disabled Mode)..."
+	@echo "   - saes API:    http://localhost:8060"
+	@echo "   - saes-ai API: http://localhost:8070 (mode: disabled)"
+	@echo "   - saes-ui Web: http://localhost:1420"
+	@echo "Press Ctrl+C to stop all services."
+	@trap 'kill 0' INT TERM EXIT; \
+	$(MAKE) -C saes start-api & \
+	SAES_AI_ENABLED=false $(MAKE) -C saes-ai start-api-debug & \
 	$(MAKE) -C saes-ui dev & \
 	wait
 

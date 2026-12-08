@@ -56,6 +56,7 @@ Applies identically across `saes/`, `saes-ai/`, `saes-ui/`, and `saes-plugins/`:
 1. **Single Source of Truth**: `version.txt` in each repository tracks the current semver version (`X.Y.Z`, no `-SNAPSHOT` suffixes).
 2. **Never Edit Versions Manually**: Never manually edit `version.txt`, `pyproject.toml`, `package.json`, or `Cargo.toml` versions. Always use `make release-stamp` (or `make release-dry-run` to preview).
 3. **Changelog Maintenance**: Every feature, fix, or breaking change must be recorded under `## [Unreleased]` in the affected repository's `CHANGELOG.md` (between `## [Unreleased]` and `## [Released]` markers).
+   - **Never add `### Updated Repositories` manually** in the umbrella `CHANGELOG.md` — the release CLI (`make release-stamp`) generates that section automatically.
 4. **Conventional Commits**: Use `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`.
 5. **Branch Prefix → Version Bump**:
    - `feat/*` (default) → **Minor** (`0.2.0`)
