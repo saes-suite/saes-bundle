@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added end-to-end Apache Parquet (`.parquet`/`.pq`) dataset support across the ecosystem: `saes.io.ParquetReader`, `AnalysisPipeline.load_parquet()`, automatic CSV/Parquet detection in `saes.load()`, optional `saes[parquet]` (`pyarrow>=15.0.0`) extra, native Parquet workspace storage and REST endpoints in `saes`, Parquet upload support in `saes-ui` (Web & Tauri Desktop), Parquet dataset support in `saes-ai`, and synchronized documentation & `saes-plugins` skills.
+
+### Fixed
+
+- Updated `saes-ui` (`StatsTable.tsx`) so `Page Orientation` (`Landscape` / `Portrait`) button labels truncate cleanly with ellipsis (`...`) and hover tooltips instead of overflowing in the PDF export modal.
+
 ## [Released]
 
 ## [1.7.0] — 2026-12-08 (@rorro6787)
