@@ -7,11 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [Released]
+
+## [1.8.1] — 2026-12-11 (@rorro6787)
+
 ### Fixed
 
 - Fixed Dolan–Moré performance profile ratio discontinuity at zero (`saes.stats.profiles`), unified normalized hypervolume and IGD+ scales in `saes.plugins.pareto`, corrected Nadeau & Bengio cross-validation correlation `rho = 1/k` documentation and presets across `saes`, `saes-ai`, `saes-ui`, and `saes-plugins`, added correlated paired TOST (`rho`) support, removed the deprecated `baseUrl` option from `saes-ui/tsconfig.json`, and updated `CITATION.cff` author metadata.
 
-## [Released]
+### Updated Repositories
+- **saes**: `2.6.0` → `2.6.1`
+- **saes-ai**: `0.10.0` → `0.10.1`
+- **saes-ui**: `0.11.0` → `0.11.1`
+- **saes-plugins**: `1.4.0` → `1.4.1`
 
 ## [1.8.0] — 2026-12-09 (@rorro6787)
 
