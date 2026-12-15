@@ -118,7 +118,8 @@ For subsequent updates, use [`deploy/cloudrun/deploy.sh`](deploy.sh) (uses a uni
 ./deploy/cloudrun/deploy.sh --sync          # git pull + submodules + build + deploy with chatbot
 ./deploy/cloudrun/deploy.sh --no-ai         # deploy without chatbot
 ./deploy/cloudrun/deploy.sh --skip-build    # re-apply YAML changes without rebuilding images
-# or from repo root: make deploy-cloudrun / make deploy-cloudrun-no-ai
+./deploy/cloudrun/undeploy.sh               # delete Cloud Run service (keeps secrets & Artifact Registry)
+# or from repo root: make deploy-cloudrun / make deploy-cloudrun-no-ai / make undeploy-cloudrun
 ```
 
 ---

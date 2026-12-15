@@ -1,4 +1,4 @@
-.PHONY: help install start start-no-ai start-desktop stop status start-saes start-ai start-ai-debug start-ui start-ui-desktop start-docs docs docs-serve docs-preview docker docker-up docker-down docker-web-up docker-web-ai-up docker-web-down deploy-cloudrun deploy-cloudrun-fast deploy-cloudrun-no-ai deploy-cloudrun-no-ai-fast build-backend build-desktop lint format test ci version release-dry-run release-stamp branch sync-branch
+.PHONY: help install start start-no-ai start-desktop stop status start-saes start-ai start-ai-debug start-ui start-ui-desktop start-docs docs docs-serve docs-preview docker docker-up docker-down docker-web-up docker-web-ai-up docker-web-down deploy-cloudrun deploy-cloudrun-fast deploy-cloudrun-no-ai deploy-cloudrun-no-ai-fast undeploy-cloudrun build-backend build-desktop lint format test ci version release-dry-run release-stamp branch sync-branch
 
 SHELL := /bin/bash
 export PATH := $(HOME)/.cargo/bin:/opt/homebrew/bin:$(PATH)
@@ -7,6 +7,7 @@ BUMP      ?= minor
 AUTHOR    ?=
 DOCS_PORT ?= 8000
 TAURI_BIN := $(CURDIR)/saes-ui/node_modules/.bin/tauri
+export SAES_DATASETS_DIR ?= $(CURDIR)/saes/datasets
 
 # ── Default ──────────────────────────────────────────────────
 help: ## Show this help message
@@ -131,6 +132,9 @@ deploy-cloudrun-no-ai: ## Build and deploy SAES (without chatbot) to Google Clou
 
 deploy-cloudrun-no-ai-fast: ## Re-apply Cloud Run config (without chatbot) without rebuilding images
 	./deploy/cloudrun/deploy.sh --no-ai --skip-build
+
+undeploy-cloudrun: ## Delete the Cloud Run service (keeps secrets & Artifact Registry for easy redeploy)
+	./deploy/cloudrun/undeploy.sh
 
 # ── Desktop Packaging (Umbrella) ─────────────────────────────
 build-backend: ## Package saes + saes-ai into the saes-backend PyInstaller sidecar
