@@ -7,11 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [Released]
+
+## [1.8.2] — 2026-12-15 (@rorro6787)
+
 ### Fixed
 
 - Aligned `saes.plugins.pareto` with jMetal conventions across `saes`, `saes-ai`, `saes-ui`, and `saes-plugins`: added automatic dimensional reference front matching (`<instance>.<m>D`, e.g., `DTLZ1.3D.csv` → `DTLZ1`) without polluting loaded instances from shared `referenceFronts/` folders, switched default indicator normalization (`normalize=True`) to use reference-front ideal/nadir bounds, and added an optional `normalize=False` toggle across the Python API, REST endpoints, AI assistant tool, and SAES Studio UI for raw unnormalized indicator computation.
 
-## [Released]
+### Updated Repositories
+- **saes**: `2.6.1` → `2.6.2`
+- **saes-ai**: `0.10.1` → `0.10.2`
+- **saes-ui**: `0.11.1` → `0.11.2`
+- **saes-plugins**: `1.4.1` → `1.4.2`
 
 ## [1.8.1] — 2026-12-11 (@rorro6787)
 
