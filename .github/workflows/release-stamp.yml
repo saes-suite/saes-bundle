@@ -178,12 +178,13 @@ jobs:
           if [ -n "$PREV_TAG" ]; then
             echo "Copying desktop assets from $PREV_TAG..."
             gh release download "$PREV_TAG" --dir prev_assets --repo "${{ github.repository }}" || true
-            rm -f prev_assets/saes-bundle-*-full-source.tar.gz prev_assets/saes-bundle-*-full-source.tar.gz.sha256
+            rm -f prev_assets/saes-bundle-*-full-source.tar.gz prev_assets/saes-bundle-*-full-source.tar.gz.sha256 \
+                  prev_assets/saes-studio-*-full-source.tar.gz prev_assets/saes-studio-*-full-source.tar.gz.sha256
             printf "\n> **Note:** Desktop installers were carried over from \`%s\`.\n" "$PREV_TAG" >> release_notes.md
           fi
 
-          cp /tmp/zenodo-dist/saes-bundle-"${TAG}"-full-source.tar.gz prev_assets/
-          cp /tmp/zenodo-dist/saes-bundle-"${TAG}"-full-source.tar.gz.sha256 prev_assets/
+          cp /tmp/zenodo-dist/saes-studio-"${TAG}"-full-source.tar.gz prev_assets/
+          cp /tmp/zenodo-dist/saes-studio-"${TAG}"-full-source.tar.gz.sha256 prev_assets/
 
           gh release create "$TAG" prev_assets/* \
             --title "SAES $TAG" \
@@ -262,6 +263,6 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           python3 scripts/publish_zenodo.py \
-            --bundle-version "$VERSION" \
-            --archive "/tmp/zenodo-dist/saes-bundle-v${VERSION}-full-source.tar.gz" \
-            --checksum "/tmp/zenodo-dist/saes-bundle-v${VERSION}-full-source.tar.gz.sha256"
+            --studio-version "$VERSION" \
+            --archive "/tmp/zenodo-dist/saes-studio-v${VERSION}-full-source.tar.gz" \
+            --checksum "/tmp/zenodo-dist/saes-studio-v${VERSION}-full-source.tar.gz.sha256"

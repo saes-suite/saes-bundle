@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Renamed umbrella repository references, full-source release archives (`saes-studio-<tag>-full-source.tar.gz`), Zenodo publisher metadata, `CITATION.cff`, badges, and Cloud Run documentation from `saes-bundle` to `saes-studio`.
+
 ## [Released]
 
 ## [1.8.2] — 2026-12-15 (@rorro6787)

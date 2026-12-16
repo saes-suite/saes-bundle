@@ -68,7 +68,7 @@ gcloud secrets add-iam-policy-binding saes-gemini-api-key \
 
 ## 3. Build & Push Images via Cloud Build
 
-From the root of `saes-bundle` (no local Docker daemon required):
+From the root of `saes-studio` (no local Docker daemon required):
 
 ```bash
 gcloud builds submit \
