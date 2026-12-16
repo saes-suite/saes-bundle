@@ -7,11 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [Released]
+
+## [1.8.3] — 2026-12-16 (@rorro6787)
+
 ### Changed
 
 - Renamed umbrella repository references, full-source release archives (`saes-studio-<tag>-full-source.tar.gz`), Zenodo publisher metadata, `CITATION.cff`, badges, and Cloud Run documentation from `saes-bundle` to `saes-studio`.
 
-## [Released]
+### Updated Repositories
+- **saes**: `2.6.2` → `2.6.3`
+- **saes-ai**: `0.10.2` → `0.10.3`
+- **saes-ui**: `0.11.2` → `0.11.3`
+- **saes-plugins**: `1.4.2` → `1.4.3`
 
 ## [1.8.2] — 2026-12-15 (@rorro6787)
 
