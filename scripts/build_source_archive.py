@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build a self-contained source archive of saes-bundle with all submodules populated.
+"""Build a self-contained source archive of saes-studio with all submodules populated.
 
 GitHub's auto-generated release source archives omit Git submodule contents. This script
 packages the complete workspace (umbrella repo + saes, saes-ai, saes-ui, saes-plugins)
-into a clean, deterministic ``saes-bundle-<tag>-full-source.tar.gz`` archive plus a
+into a clean, deterministic ``saes-studio-<tag>-full-source.tar.gz`` archive plus a
 ``sha256sum``-compatible ``.sha256`` checksum file suitable for archival on Zenodo.
 """
 
@@ -77,7 +77,7 @@ def build_archive(tag: str, output_dir: Path) -> tuple[Path, Path]:
     if not clean_tag.startswith("v"):
         clean_tag = f"v{clean_tag}"
 
-    prefix = f"saes-bundle-{clean_tag}"
+    prefix = f"saes-studio-{clean_tag}"
     output_dir.mkdir(parents=True, exist_ok=True)
     archive_path = output_dir / f"{prefix}-full-source.tar.gz"
     checksum_path = output_dir / f"{prefix}-full-source.tar.gz.sha256"

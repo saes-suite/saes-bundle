@@ -182,8 +182,8 @@ jobs:
               )
           EOF
           gh release upload "$TAG" \
-            "/tmp/zenodo-dist/saes-bundle-${TAG}-full-source.tar.gz" \
-            "/tmp/zenodo-dist/saes-bundle-${TAG}-full-source.tar.gz.sha256" \
+            "/tmp/zenodo-dist/saes-studio-${TAG}-full-source.tar.gz" \
+            "/tmp/zenodo-dist/saes-studio-${TAG}-full-source.tar.gz.sha256" \
             --clobber \
             --repo "${{ github.repository }}"
           if [ -s release_notes.md ]; then
