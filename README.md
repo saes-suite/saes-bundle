@@ -5,10 +5,10 @@
 <h1 align="center">SAES — Stochastic Algorithm Evaluation Suite</h1>
 
 <p align="center">
-  <a href="https://github.com/saes-suite/saes-bundle/actions/workflows/ci.yml"><img src="https://github.com/saes-suite/saes-bundle/actions/workflows/ci.yml/badge.svg" alt="Umbrella CI" /></a>
+  <a href="https://github.com/saes-suite/saes-studio/actions/workflows/ci.yml"><img src="https://github.com/saes-suite/saes-studio/actions/workflows/ci.yml/badge.svg" alt="Umbrella CI" /></a>
   <a href="https://pypi.org/project/saes/"><img src="https://img.shields.io/pypi/v/saes" alt="PyPI version" /></a>
   <a href="https://pypi.org/project/saes/"><img src="https://img.shields.io/pypi/pyversions/saes" alt="Python versions" /></a>
-  <a href="https://github.com/saes-suite/saes-bundle/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue.svg" alt="License: GPLv3" /></a>
+  <a href="https://github.com/saes-suite/saes-studio/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue.svg" alt="License: GPLv3" /></a>
   <a href="https://saes-suite.github.io/saes/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-teal.svg" alt="Documentation" /></a>
   <a href="https://khaos.uma.es/saes/"><img src="https://img.shields.io/badge/web%20app-SAES%20Studio-6366f1.svg" alt="Web App" /></a>
   <a href="https://doi.org/10.5281/zenodo.15683419"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.15683419.svg" alt="DOI" /></a>

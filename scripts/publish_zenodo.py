@@ -10,12 +10,12 @@ communities, etc.) from the previous published version while updating:
 
 Usage:
     ZENODO_TOKEN=... python3 scripts/publish_zenodo.py \
-        --bundle-version 1.5.1 \
-        --archive /tmp/zenodo-dist/saes-bundle-v1.5.1-full-source.tar.gz \
-        --checksum /tmp/zenodo-dist/saes-bundle-v1.5.1-full-source.tar.gz.sha256
+        --studio-version 1.9.0 \
+        --archive /tmp/zenodo-dist/saes-studio-v1.9.0-full-source.tar.gz \
+        --checksum /tmp/zenodo-dist/saes-studio-v1.9.0-full-source.tar.gz.sha256
 
     # Local preview without contacting Zenodo:
-    python3 scripts/publish_zenodo.py --bundle-version 1.5.1 --dry-run
+    python3 scripts/publish_zenodo.py --studio-version 1.9.0 --dry-run
 """
 
 from __future__ import annotations
@@ -179,6 +179,7 @@ def build_release_description_html(
 
     base_md = description_md_path.read_text(encoding="utf-8").strip()
     replacements = {
+        "{{SAES_STUDIO_VERSION}}": bundle_clean,
         "{{SAES_BUNDLE_VERSION}}": bundle_clean,
         "{{SAES_VERSION}}": saes_clean,
         "{{SAES_UI_VERSION}}": ui_clean,
@@ -202,12 +203,12 @@ def build_release_description_html(
     )
 
     parts.append(
-        f"<h3>Release Notes ({html.escape(saes_tag)} / Bundle {html.escape(bundle_tag)})</h3>"
+        f"<h3>Release Notes ({html.escape(saes_tag)} / Studio {html.escape(bundle_tag)})</h3>"
     )
     parts.append(
         f'<p>GitHub Release &amp; Desktop Installers: '
-        f'<a href="https://github.com/saes-suite/saes-bundle/releases/tag/{bundle_tag}">'
-        f"https://github.com/saes-suite/saes-bundle/releases/tag/{bundle_tag}</a></p>"
+        f'<a href="https://github.com/saes-suite/saes-studio/releases/tag/{bundle_tag}">'
+        f"https://github.com/saes-suite/saes-studio/releases/tag/{bundle_tag}</a></p>"
     )
 
     if bundle_notes:
@@ -329,9 +330,11 @@ def parse_args() -> argparse.Namespace:
         help=f"Zenodo API base URL (default: {DEFAULT_API_BASE}).",
     )
     parser.add_argument(
+        "--studio-version",
         "--bundle-version",
+        dest="studio_version",
         default=None,
-        help="Bundle release version (defaults to root version.txt).",
+        help="SAES Studio umbrella release version (defaults to root version.txt).",
     )
     parser.add_argument(
         "--saes-version",
@@ -368,8 +371,8 @@ def main() -> int:
     args = parse_args()
 
     bundle_version = (
-        args.bundle_version.lstrip("v")
-        if args.bundle_version
+        args.studio_version.lstrip("v")
+        if args.studio_version
         else read_version(REPO_ROOT / "version.txt")
     )
     saes_version = (
@@ -379,7 +382,7 @@ def main() -> int:
     )
 
     if not bundle_version:
-        raise RuntimeError("Could not determine saes-bundle version.")
+        raise RuntimeError("Could not determine saes-studio version.")
     if not saes_version:
         raise RuntimeError("Could not determine saes core version from saes/version.txt.")
 
@@ -395,7 +398,7 @@ def main() -> int:
     print("=== Zenodo Release Publisher ===")
     print(f"  Concept ID:       {args.concept_id}")
     print(f"  Zenodo Version:   {zenodo_version} (from saes/version.txt)")
-    print(f"  Bundle Version:   v{bundle_version}")
+    print(f"  Studio Version:   v{bundle_version}")
     print(f"  Publication Date: {pub_date}")
 
     if args.dry_run:
@@ -459,7 +462,7 @@ def main() -> int:
     if github_summary:
         with open(github_summary, "a", encoding="utf-8") as fh:
             fh.write(f"### Zenodo Release Published\n\n")
-            fh.write(f"- **Version**: `{zenodo_version}` (bundle `v{bundle_version}`)\n")
+            fh.write(f"- **Version**: `{zenodo_version}` (studio `v{bundle_version}`)\n")
             fh.write(f"- **DOI**: `{new_doi}`\n")
             if record_url:
                 fh.write(f"- **Record**: {record_url}\n")
